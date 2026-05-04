@@ -1,0 +1,76 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Serverless URL shortener using Lambda, API Gateway, and DynamoDB.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref UrlTable
+        CODE_LENGTH: "7"
+
+Resources:
+  UrlShortenerApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - POST
+          - GET
+          - OPTIONS
+
+  UrlShortenerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref UrlTable
+      Events:
+        CreateShortUrl:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UrlShortenerApi
+            Path: /shorten
+            Method: POST
+        RedirectShortUrl:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UrlShortenerApi
+            Path: /{code}
+            Method: GET
+        GetShortUrlStats:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UrlShortenerApi
+            Path: /stats/{code}
+            Method: GET
+
+  UrlTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: code
+          AttributeType: S
+      KeySchema:
+        - AttributeName: code
+          KeyType: HASH
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the URL shortener API.
+    Value: !Sub "https://${UrlShortenerApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  UrlTableName:
+    Description: DynamoDB table that stores short-code mappings.
+    Value: !Ref UrlTable

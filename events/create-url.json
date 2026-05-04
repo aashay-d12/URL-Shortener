@@ -1,0 +1,16 @@
+{
+  "version": "2.0",
+  "rawPath": "/shorten",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "requestContext": {
+    "http": {
+      "method": "POST",
+      "path": "/shorten"
+    },
+    "domainName": "local.example.com",
+    "stage": "$default"
+  },
+  "body": "{\"longUrl\":\"https://aws.amazon.com/serverless/\",\"customCode\":\"aws-lab\"}"
+}

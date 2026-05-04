@@ -1,0 +1,13 @@
+{
+  "version": "2.0",
+  "rawPath": "/stats/aws-lab",
+  "pathParameters": {
+    "code": "aws-lab"
+  },
+  "requestContext": {
+    "http": {
+      "method": "GET",
+      "path": "/stats/aws-lab"
+    }
+  }
+}

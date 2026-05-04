@@ -1,0 +1,2 @@
+# No packaged dependencies are required.
+# AWS Lambda's Python runtime includes boto3 and botocore.
